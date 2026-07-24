@@ -1,0 +1,29 @@
+# Dependencies
+engineering-context-graph/**/node_modules/
+engineering-context-graph/**/package-lock.json
+
+# Build output
+engineering-context-graph/frontend-panel/dist/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swo
+*.swp
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+engineering-context-graph/logs/
+*.log
+
+# Runtime
+*.pid
+*.seed

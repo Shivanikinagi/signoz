@@ -1,0 +1,63 @@
+name: Deploy Demo App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+env:
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_ENDPOINT || 'http://localhost:4317' }}
+  INGESTION_URL: ${{ vars.INGESTION_URL || 'http://localhost:4001' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Emit OpenTelemetry CI spans
+        uses: open-telemetry/opentelemetry-github-actions@v1
+        with:
+          otlp-endpoint: ${{ env.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          service-name: checkout-service
+          deployment-version: v1.${{ github.run_number }}
+
+      - name: Tag deployment
+        run: |
+          echo "Deployment version: v1.${{ github.run_number }}"
+          echo "Commit SHA: ${{ github.sha }}"
+          echo "Branch: ${{ github.ref_name }}"
+
+      - name: Notify ingestion service
+        run: |
+          curl -X POST "${{ env.INGESTION_URL }}/webhook/github" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: deployment" \
+            -d '{
+              "deployment": {
+                "id": ${{ github.run_id }},
+                "environment": "production",
+                "version": "v1.${{ github.run_number }}",
+                "sha": "${{ github.sha }}",
+                "creator": {"login": "${{ github.actor }}"},
+                "created_at": "${{ github.event.head_commit.timestamp }}"
+              },
+              "repository": {"full_name": "${{ github.repository }}"}
+            }'
+
+      - name: Simulate deploy (restart demo app container)
+        run: |
+          echo "Deploying v1.${{ github.run_number }} to production..."
+          curl -X POST "${{ env.INGESTION_URL }}/simulate/deploy" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "pr_number": ${{ github.event.pull_request.number || 0 }},
+              "pr_title": "${{ github.event.head_commit.message || 'direct push' }}",
+              "author": "${{ github.actor }}",
+              "sha": "${{ github.sha }}",
+              "version": "v1.${{ github.run_number }}"
+            }'

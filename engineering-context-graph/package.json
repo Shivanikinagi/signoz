@@ -1,0 +1,14 @@
+{
+  "name": "engineering-context-graph",
+  "private": true,
+  "scripts": {
+    "install:all": "cd demo-app && npm install && cd ../ingestion && npm install && cd ../correlation-engine && npm install && cd ../frontend-panel && npm install",
+    "start:demo": "cd demo-app && node -r ./instrumentation.js server.js",
+    "start:ingestion": "cd ingestion && node server.js",
+    "start:correlation": "cd correlation-engine && node index.js",
+    "start:frontend": "cd frontend-panel && npx vite --host",
+    "start": "npm run start:correlation & npm run start:ingestion & npm run start:demo & npm run start:frontend",
+    "demo:prepare": "cd demo-scripts && node prepare.js",
+    "demo:break": "cd demo-scripts && node break.js"
+  }
+}

@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+demo-app/node_modules/
+ingestion/node_modules/
+correlation-engine/node_modules/
+frontend-panel/node_modules/
+
+# Build output
+frontend-panel/dist/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swo
+*.swp
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Runtime
+pids/
+*.pid
+*.seed

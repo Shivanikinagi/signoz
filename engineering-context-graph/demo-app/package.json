@@ -1,0 +1,19 @@
+{
+  "name": "checkout-service",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node -r ./instrumentation.js server.js",
+    "dev": "node -r ./instrumentation.js server.js"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/exporter-trace-otlp-grpc": "^0.221.0",
+    "@opentelemetry/instrumentation-express": "^0.69.0",
+    "@opentelemetry/instrumentation-http": "^0.221.0",
+    "@opentelemetry/resources": "^2.10.0",
+    "@opentelemetry/sdk-node": "^0.221.0",
+    "@opentelemetry/semantic-conventions": "^1.43.0",
+    "express": "^4.21.0"
+  }
+}
